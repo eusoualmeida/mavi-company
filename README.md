@@ -1,62 +1,64 @@
-# MaviCompany — site
+# MaviCompany
 
-Site institucional B2B da MaviCompany. Vende automação e IA para operações com processo
-manual, no design system **Editorial Mono**. Marca pessoal (Mateus de Almeida) na frente,
-empresa assinando por trás. Todo CTA termina numa conversa de WhatsApp — não em checkout.
+Landing page institucional em React, TypeScript e Vite. O site é compilado para
+arquivos estáticos na pasta `dist/`, incluindo a rota `/contato`, e pode ser
+publicado em qualquer hospedagem estática que sirva `index.html` de diretórios.
 
-## Rodar
+## Desenvolvimento
 
 ```bash
 npm install
-npm run dev      # http://localhost:3000
-npm run build    # ver nota de build abaixo
+npm run dev
 ```
 
-Stack: Next.js 16 (App Router) · React 19 · TypeScript · Tailwind v4 · next/font.
+## Compilar e visualizar
 
-## Onde ficam as coisas
+```bash
+npm run build
+npm run preview
+```
 
-| O quê | Onde |
-|---|---|
-| **Conteúdo e contato** (fonte da verdade) | [`lib/site.ts`](lib/site.ts) |
-| **Design tokens** (cores, fontes, escala tipográfica) | [`app/globals.css`](app/globals.css) |
-| **Componentes do site** | [`components/site/`](components/site/) |
-| **Páginas** (home, sobre, contato, legais) | [`app/(site)/`](app/(site)/) |
-| App logado (tema escuro, intocado) | `app/dashboard/`, `app/(auth)/` |
+## Conteúdo e contatos
 
-Editar copy, preço ou serviço = editar `lib/site.ts`. Nada de texto de venda hardcoded
-espalhado pelos componentes.
+- Conteúdo da página: `src/App.tsx`
+- Formulário e gravação no Supabase: `src/components/ContactSection.tsx`
+- Cliente Supabase: `src/lib/supabase.ts`
+- Identidade visual e layout responsivo: `src/styles.css`
+- Metadados e idioma: `index.html`
+- Fontes locais: Newsreader para títulos e Inter para textos
+- Ícone do site: `public/favicon.ico`
+- Arquivos originais de marca: `assets/brand/`
 
-### Design system
+A página usa creme `#F2F1ED` como base, azul-marinho `#0A1254` para contraste,
+laranja `#FE5000` em chamadas e verde-lima `#AED760` em pequenos destaques.
+O processo é ilustrado por um diagrama vetorial, sem imagens externas.
 
-- **Fontes:** Martian Mono (manchetes/labels/preços) · Fraunces itálico (destaque, 1–2
-  palavras por manchete) · Plus Jakarta Sans (corpo). Carregadas via `next/font` em
-  [`app/layout.tsx`](app/layout.tsx).
-- **Tokens:** definidos em `:root` e expostos ao Tailwind via `@theme` (utilitários
-  `bg-cream`, `text-indigo`, `border-line`, `text-orange-ink`…).
-- **Isolamento de tema:** o site vive dentro de `.site-scope` (creme claro); dashboard e
-  auth seguem no tema escuro shadcn. Os dois não se afetam. Nunca remova `site-scope` de
-  [`app/(site)/layout.tsx`](app/(site)/layout.tsx).
-- **Classes de assinatura:** `.display-1/2/3`, `.em-serif`, `.kicker`, `.body-lg`,
-  `.ink-orange`, `.ink-indigo`, `.reveal`, `.measure` (em `globals.css`).
+## Formulário e Supabase
 
-### Componentes reutilizáveis
+Configure localmente `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` no
+arquivo `.env` (veja `.env.example`). Use somente a chave publishable no
+frontend; nunca coloque uma chave `service_role` em variáveis `VITE_*`.
 
-`Header` · `Hero` · `TrustBar` · `Steps` · `ServiceIndex` (+ `FeatureBlock`) · `Founder` ·
-`Faq` · `Cta` · `Footer` · `PageHeader` · `ActionButton` · `Reveal`.
+O formulário aparece no final da landing page e também em `/contato`. Ele grava
+os pedidos na tabela `public.contact_submissions`. A migration
+`supabase/migrations/20261215050000_create_contact_submissions.sql` habilita RLS
+e permite ao público somente inserir submissões válidas; não há política pública
+de leitura, alteração ou exclusão.
 
-## Nota de build
+Para associar a pasta de migrations ao projeto e aplicá-las no banco remoto:
 
-`next build` falha no ambiente local (Windows + Node 24) com um `InvariantError` de
-AsyncLocalStorage nas páginas sintéticas (`/_not-found`, `/_global-error`). **É um bug
-conhecido do Next 16 e é anterior a este trabalho** — reproduz no commit sem nenhuma
-alteração. O `npm run dev` roda 100%. Para produção, use Node 20 ou 22 LTS (é o que a
-Vercel usa por padrão), onde o build passa.
+```bash
+npx supabase login
+npx supabase link --project-ref <project-ref>
+npx supabase db push
+```
 
-## Pendências de conteúdo (placeholders marcados)
+O `project-ref` é o identificador do projeto Supabase. A aplicação da migration
+requer uma sessão autenticada no CLI e a senha do banco. As submissões podem ser
+consultadas pelo painel do Supabase ou por um processo administrativo confiável.
 
-- **Foto do fundador** → `public/images/founder.jpg`, referenciada em `Founder` e `/sobre`.
-- **Número de WhatsApp** → `lib/site.ts` (`whatsapp`). O atual, DDD 99, veio do site antigo
-  e é de Maranhão — confirmar se é o número certo de Belém.
-- **Prova/cases** → omitidos de propósito (sem cases reais autorizados). Quando houver,
-  adicionar seção editorial (problema → o que foi feito → resultado).
+## Publicação
+
+Publique o conteúdo de `dist/` em uma hospedagem estática com suporte a diretórios
+`index.html` para que `/contato` funcione diretamente. Não é necessário servidor
+Node.js em produção.
